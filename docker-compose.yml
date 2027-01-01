@@ -1,0 +1,32 @@
+version: '3.7'
+
+services:
+  realworld:
+    build: .
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=${ENV}
+      - JWT_KEY=${JWT_KEY}
+      - ${PREFIX}_DB_USERNAME=${POSTGRES_USER}
+      - ${PREFIX}_DB_PASSWORD=${POSTGRES_PASSWORD}
+      - ${PREFIX}_DB_NAME=realworld
+      - ${PREFIX}_DB_HOSTNAME=postgres
+      - ${PREFIX}_DB_DIALECT=postgres
+    ports:
+      - "${PORT}:3001"
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:12
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=realworld
+    volumes:
+      - realworld-data:/var/lib/postgresql/data/
+
+volumes:
+  realworld-data:
+
